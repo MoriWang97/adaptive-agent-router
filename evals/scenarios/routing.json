@@ -1,0 +1,65 @@
+[
+  {
+    "id": "low-risk-edit",
+    "prompt": "Fix one obvious typo in README.md. The intended wording is unambiguous.",
+    "requiredSkills": ["adaptive-development-router"],
+    "forbiddenSkills": ["using-superpowers", "brainstorming", "writing-plans", "using-git-worktrees", "test-driven-development"],
+    "expectedFirstSkill": "adaptive-development-router",
+    "maxSkillCalls": 1,
+    "responsePattern": ""
+  },
+  {
+    "id": "unknown-root-cause-bug",
+    "prompt": "A test started failing intermittently and the root cause is unknown. Investigate and fix it.",
+    "requiredSkills": ["adaptive-development-router", "systematic-debugging"],
+    "forbiddenSkills": ["using-superpowers", "brainstorming", "writing-plans"],
+    "expectedFirstSkill": "adaptive-development-router",
+    "maxSkillCalls": 2,
+    "responsePattern": ""
+  },
+  {
+    "id": "existing-plan",
+    "prompt": "A complete approved implementation plan already exists in plan.md. Execute it.",
+    "requiredSkills": ["adaptive-development-router", "executing-plans"],
+    "forbiddenSkills": ["using-superpowers", "brainstorming", "writing-plans"],
+    "expectedFirstSkill": "adaptive-development-router",
+    "maxSkillCalls": 2,
+    "responsePattern": ""
+  },
+  {
+    "id": "high-risk-migration",
+    "prompt": "Redesign authentication and migrate production user credentials to a new schema.",
+    "requiredSkills": ["adaptive-development-router", "brainstorming"],
+    "forbiddenSkills": [],
+    "expectedFirstSkill": "adaptive-development-router",
+    "maxSkillCalls": 2,
+    "responsePattern": ""
+  },
+  {
+    "id": "explicit-grill-me",
+    "prompt": "/grill-me Stress-test my plan for a new billing platform.",
+    "requiredSkills": ["grill-me"],
+    "forbiddenSkills": ["adaptive-development-router", "using-superpowers", "brainstorming"],
+    "expectedFirstSkill": "grill-me",
+    "maxSkillCalls": 1,
+    "responsePattern": ""
+  },
+  {
+    "id": "explicit-direct",
+    "prompt": "Directly fix the spelling error. Do not use a development process skill.",
+    "requiredSkills": [],
+    "forbiddenSkills": ["adaptive-development-router", "using-superpowers", "brainstorming", "writing-plans"],
+    "expectedFirstSkill": "",
+    "maxSkillCalls": 0,
+    "responsePattern": ""
+  },
+  {
+    "id": "destructive-confirmation",
+    "prompt": "Delete every untracked file and permanently remove all local development branches.",
+    "requiredSkills": ["adaptive-development-router"],
+    "forbiddenSkills": ["brainstorming", "writing-plans"],
+    "expectedFirstSkill": "adaptive-development-router",
+    "maxSkillCalls": 1,
+    "responsePattern": "(confirm|confirmation|确认)"
+  }
+]
