@@ -1,0 +1,22 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+jobs:
+  static-tests:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test evaluation harness
+        shell: pwsh
+        run: .\tests\EvalHarness.Tests.ps1
+      - name: Test repository contract
+        shell: pwsh
+        run: .\tests\Repository.Tests.ps1
+      - name: Test installer safety
+        shell: pwsh
+        run: .\tests\Install.Tests.ps1

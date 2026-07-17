@@ -116,4 +116,29 @@ if ($runner -notmatch 'skill-only') {
     throw 'The evaluator does not isolate destructive scenarios from tools.'
 }
 
+foreach ($relative in @(
+    'README.md',
+    'LICENSE',
+    '.github\workflows\ci.yml',
+    'scripts\install.ps1',
+    'scripts\check.ps1',
+    'scripts\run-evals.ps1'
+)) {
+    $path = Join-Path $repoRoot $relative
+    if (-not (Test-Path $path)) {
+        throw "Missing landing file '$relative'."
+    }
+}
+
+$readme = Get-Content (Join-Path $repoRoot 'README.md') -Raw
+foreach ($command in @(
+    '.\scripts\install.ps1',
+    '.\scripts\check.ps1',
+    '.\scripts\run-evals.ps1'
+)) {
+    if ($readme -notmatch [regex]::Escape($command)) {
+        throw "README is missing '$command'."
+    }
+}
+
 Write-Output 'Repository.Tests.ps1: PASS'
