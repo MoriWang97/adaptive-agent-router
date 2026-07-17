@@ -125,6 +125,9 @@ if ($runner -notmatch 'GetTempPath') {
 if ($runner -notmatch 'skill-only') {
     throw 'The evaluator does not isolate destructive scenarios from tools.'
 }
+if ($runner -match "Add\('--allow-all'\)") {
+    throw 'Live evaluations must preserve Copilot path sandboxing.'
+}
 
 $installerSource = Get-Content (
     Join-Path $repoRoot 'scripts\install.ps1'

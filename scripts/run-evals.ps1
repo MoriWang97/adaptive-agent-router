@@ -76,7 +76,7 @@ try {
             $arguments.Add('--allow-tool=skill')
         }
         else {
-            $arguments.Add('--allow-all')
+            $arguments.Add('--allow-all-tools')
             $arguments.Add('--no-ask-user')
         }
 
