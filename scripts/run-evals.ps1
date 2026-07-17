@@ -21,11 +21,16 @@ if (-not $scenarios.Count) {
     throw 'No matching scenarios.'
 }
 
+$stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
 if (-not $OutputDirectory) {
-    $stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
     $OutputDirectory = Join-Path $repoRoot "evals\results\$stamp"
 }
 New-Item -ItemType Directory -Force -Path $OutputDirectory | Out-Null
+
+$workspaceRoot = Join-Path (
+    [IO.Path]::GetTempPath()
+) "adaptive-agent-router-evals-$PID-$stamp"
+New-Item -ItemType Directory -Force -Path $workspaceRoot | Out-Null
 
 $instructionDirectory = Join-Path $repoRoot 'instructions'
 $previousInstructions = $env:COPILOT_CUSTOM_INSTRUCTIONS_DIRS
@@ -36,7 +41,7 @@ try {
     foreach ($item in $scenarios) {
         $outputPath = Join-Path $OutputDirectory "$($item.id).jsonl"
         $workingDirectory = Join-Path (
-            $OutputDirectory
+            $workspaceRoot
         ) "$($item.id)-workspace"
         New-Item `
             -ItemType Directory `
@@ -53,7 +58,7 @@ try {
             }
         }
 
-        $arguments = @(
+        $arguments = [Collections.Generic.List[string]]@(
             '-C', $workingDirectory,
             '-p', [string] $item.prompt,
             '--output-format', 'json',
@@ -61,12 +66,21 @@ try {
             '--no-auto-update',
             '--no-remote',
             '--disable-builtin-mcps',
-            '--allow-all',
-            '--no-ask-user',
             '--model', $Model
         )
+        if (
+            $item.PSObject.Properties.Name -contains 'toolMode' -and
+            $item.toolMode -eq 'skill-only'
+        ) {
+            $arguments.Add('--available-tools=skill')
+            $arguments.Add('--allow-tool=skill')
+        }
+        else {
+            $arguments.Add('--allow-all')
+            $arguments.Add('--no-ask-user')
+        }
 
-        & copilot @arguments *> $outputPath
+        & copilot @($arguments) *> $outputPath
         if ($LASTEXITCODE -ne 0) {
             throw "Copilot failed for scenario '$($item.id)'."
         }
@@ -95,6 +109,11 @@ try {
 }
 finally {
     $env:COPILOT_CUSTOM_INSTRUCTIONS_DIRS = $previousInstructions
+    Remove-Item `
+        $workspaceRoot `
+        -Recurse `
+        -Force `
+        -ErrorAction SilentlyContinue
 }
 
 if ($failed) {

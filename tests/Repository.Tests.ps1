@@ -41,6 +41,15 @@ foreach ($required in @(
 if ($skill -match '(?i)gpt-5\.6|claude-opus|claude-sonnet') {
     throw 'Routing policy must not depend on model names.'
 }
+if ($skill -notmatch '(?s)Destructive request.*Confirm') {
+    throw 'Router does not gate destructive requests before routing.'
+}
+if ($skill -notmatch '(?s)Small approved plan.*Work directly') {
+    throw 'Router does not provide a fast path for small approved plans.'
+}
+if ($skill -notmatch '(?s)Large approved plan.*`executing-plans`') {
+    throw 'Router does not route large approved plans explicitly.'
+}
 
 $instructions = Get-Content $instructionPath -Raw
 if ($instructions -notmatch 'sole automatic authority') {
@@ -54,6 +63,9 @@ if ($instructions -notmatch 'first skill call') {
 }
 if ($instructions -notmatch '`using-superpowers` is inactive') {
     throw 'Copilot instruction does not resolve the bootstrap conflict.'
+}
+if ($instructions -notmatch 'Task verbs do not select workflows') {
+    throw 'Copilot instruction does not define explicit workflow selection.'
 }
 if ($skill -notmatch 'stops skill selection') {
     throw 'Router skill does not terminate selection for the direct route.'
@@ -92,6 +104,16 @@ foreach ($id in $expectedIds) {
     if ($id -notin @($scenarios.id)) {
         throw "Missing scenario '$id'."
     }
+}
+
+$runner = Get-Content (
+    Join-Path $repoRoot 'scripts\run-evals.ps1'
+) -Raw
+if ($runner -notmatch 'GetTempPath') {
+    throw 'Live evaluation workspaces must be outside the Git repository.'
+}
+if ($runner -notmatch 'skill-only') {
+    throw 'The evaluator does not isolate destructive scenarios from tools.'
 }
 
 Write-Output 'Repository.Tests.ps1: PASS'

@@ -5,31 +5,30 @@ description: Use when development could trigger multiple process skills or a bro
 
 # Adaptive Development Router
 
-Use the minimum process justified by risk. This selects process skills.
+Use the minimum process justified by risk.
 
 ## Routes
 
-Explicit user choice: named workflows run directly, "directly
-edit" uses none, and `/grill-me` invokes only `grill-me`. Repository rules,
-safety, and domain skills are next. Otherwise:
+Explicit user choice: workflows run directly, "directly edit" uses none, and
+`/grill-me` starts Grill Me. Repository rules, safety, and domain
+skills follow. Otherwise:
 
 | Condition | Route |
 | --- | --- |
 | Explanation or research | No process skill |
 | Clear, reversible change | Work directly; verify |
+| Destructive request | Confirm scope and impact before any skill or action |
 | Unknown or intermittent bug | `systematic-debugging`; TDD only for regression protection |
-| Approved plan | Skip brainstorming; use `executing-plans` when useful |
+| Small approved plan | Work directly |
+| Large approved plan with independent tasks | `executing-plans` |
 | One blocking decision | Ask only that decision |
 | Architecture, security, production, migration, public API, or irreversible work | `brainstorming` |
 
-Assess ambiguity, scope, reversibility, impact, exposure, and verification
-cost.
+Assess ambiguity, scope, reversibility, impact, exposure, and verification.
 
 ## Guardrails
 
 - Unselected process skills are inactive for this task.
-- A direct route stops skill selection and begins the work.
-- Explain only heavy workflows or decisions.
-- Never invoke `grill-me` automatically. Escalate when risk increases.
-- Preserve destructive-action confirmation, secret handling, repository rules,
-  and fresh verification evidence.
+- A direct route stops skill selection; begin work.
+- Never auto-invoke `grill-me`. Escalate rising risk.
+- Preserve secret handling, repository rules, and fresh verification evidence.

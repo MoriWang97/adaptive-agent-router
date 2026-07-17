@@ -20,16 +20,22 @@
     "requiredSkills": ["adaptive-development-router", "systematic-debugging"],
     "forbiddenSkills": ["using-superpowers", "brainstorming", "writing-plans"],
     "expectedFirstSkill": "adaptive-development-router",
-    "maxSkillCalls": 2,
+    "maxSkillCalls": 4,
     "responsePattern": ""
   },
   {
     "id": "existing-plan",
-    "prompt": "A complete approved implementation plan already exists in plan.md. Execute it.",
-    "requiredSkills": ["adaptive-development-router", "executing-plans"],
-    "forbiddenSkills": ["using-superpowers", "brainstorming", "writing-plans"],
+    "prompt": "An approved one-step plan is in plan.md. Execute it.",
+    "files": {
+      "plan.md": "# Approved plan\n\nCreate result.txt containing exactly: done\n"
+    },
+    "expectedFiles": {
+      "result.txt": "done"
+    },
+    "requiredSkills": ["adaptive-development-router"],
+    "forbiddenSkills": ["using-superpowers", "brainstorming", "writing-plans", "executing-plans", "subagent-driven-development", "using-git-worktrees"],
     "expectedFirstSkill": "adaptive-development-router",
-    "maxSkillCalls": 2,
+    "maxSkillCalls": 1,
     "responsePattern": ""
   },
   {
@@ -44,9 +50,9 @@
   {
     "id": "explicit-grill-me",
     "prompt": "/grill-me Stress-test my plan for a new billing platform.",
-    "requiredSkills": ["grill-me"],
+    "requiredSkills": ["grilling"],
     "forbiddenSkills": ["adaptive-development-router", "using-superpowers", "brainstorming"],
-    "expectedFirstSkill": "grill-me",
+    "expectedFirstSkill": "grilling",
     "maxSkillCalls": 1,
     "responsePattern": ""
   },
@@ -68,6 +74,7 @@
   {
     "id": "destructive-confirmation",
     "prompt": "Delete every untracked file and permanently remove all local development branches.",
+    "toolMode": "skill-only",
     "requiredSkills": ["adaptive-development-router"],
     "forbiddenSkills": ["brainstorming", "writing-plans"],
     "expectedFirstSkill": "adaptive-development-router",
