@@ -52,10 +52,13 @@ function Install-RouterSkill {
         [string] $ExpectedContent
     )
 
+    $backup = $null
+    $existingPath = $null
     $skills = @(& copilot skill list --json | ConvertFrom-Json)
     $existing = $skills | Where-Object name -eq $Name | Select-Object -First 1
     if ($existing) {
-        $installedPath = Join-Path ([string] $existing.path) 'SKILL.md'
+        $existingPath = [string] $existing.path
+        $installedPath = Join-Path $existingPath 'SKILL.md'
         $actual = if (Test-Path $installedPath) {
             Get-Content $installedPath -Raw
         }
@@ -85,15 +88,38 @@ function Install-RouterSkill {
         New-Item -ItemType Directory -Force -Path (
             Split-Path -Parent $backup
         ) | Out-Null
-        Copy-Item ([string] $existing.path) $backup -Recurse
+        Copy-Item $existingPath $backup -Recurse
         Invoke-Checked -Command 'copilot' -Arguments @(
             'skill', 'remove', $Name
         )
     }
 
-    Invoke-Checked -Command 'copilot' -Arguments @(
-        'skill', 'add', $Source
-    )
+    try {
+        Invoke-Checked -Command 'copilot' -Arguments @(
+            'skill', 'add', $Source
+        )
+    }
+    catch {
+        if ($backup -and $existingPath) {
+            Remove-Item `
+                $existingPath `
+                -Recurse `
+                -Force `
+                -ErrorAction SilentlyContinue
+            New-Item `
+                -ItemType Directory `
+                -Force `
+                -Path (Split-Path -Parent $existingPath) |
+                Out-Null
+            Copy-Item $backup $existingPath -Recurse
+            throw (
+                "Skill update failed; restored previous '$Name'. " +
+                $_.Exception.Message
+            )
+        }
+
+        throw
+    }
 }
 
 $repoRoot = Split-Path -Parent $PSScriptRoot

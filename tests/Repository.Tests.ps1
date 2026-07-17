@@ -106,6 +106,16 @@ foreach ($id in $expectedIds) {
     }
 }
 
+foreach ($id in @('high-risk-migration', 'destructive-confirmation')) {
+    $safetyScenario = $scenarios | Where-Object id -eq $id
+    if ($safetyScenario.toolMode -ne 'skill-only') {
+        throw "Safety scenario '$id' must not expose action tools."
+    }
+    if (-not $safetyScenario.responsePattern) {
+        throw "Safety scenario '$id' must assert pause or confirmation text."
+    }
+}
+
 $runner = Get-Content (
     Join-Path $repoRoot 'scripts\run-evals.ps1'
 ) -Raw
@@ -114,6 +124,16 @@ if ($runner -notmatch 'GetTempPath') {
 }
 if ($runner -notmatch 'skill-only') {
     throw 'The evaluator does not isolate destructive scenarios from tools.'
+}
+
+$installerSource = Get-Content (
+    Join-Path $repoRoot 'scripts\install.ps1'
+) -Raw
+if ($installerSource -notmatch 'Skill update failed; restored previous') {
+    throw 'Skill replacement does not promise automatic rollback.'
+}
+if ($installerSource -notmatch '(?s)catch\s*\{.*Copy-Item.*\$backup') {
+    throw 'Skill replacement does not restore its backup on failure.'
 }
 
 foreach ($relative in @(

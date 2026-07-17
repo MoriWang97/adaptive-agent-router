@@ -52,6 +52,75 @@ try {
         throw 'Idempotent installation created an unnecessary backup.'
     }
 
+    if (Get-Command copilot -ErrorAction SilentlyContinue) {
+        $testSkillName = 'adaptive-router-rollback-test'
+        $testSkillRoot = Join-Path $tempRoot $testSkillName
+        $testSkillFile = Join-Path $testSkillRoot 'SKILL.md'
+        New-Item -ItemType Directory -Force -Path $testSkillRoot | Out-Null
+        @"
+---
+name: $testSkillName
+description: Use when testing installer rollback.
+---
+
+rollback-old
+"@ | Set-Content $testSkillFile
+
+        & copilot skill add $testSkillFile | Out-Null
+        if ($LASTEXITCODE -ne 0) {
+            throw 'Could not install rollback test skill.'
+        }
+
+        try {
+            . $installer `
+                -ForceSkills `
+                -SkipSkillInstall `
+                -InstructionDestination (
+                    Join-Path $tempRoot 'dot-source.instructions.md'
+                )
+
+            $rollbackObserved = $false
+            try {
+                Install-RouterSkill `
+                    -Name $testSkillName `
+                    -Source (Join-Path $tempRoot 'missing-SKILL.md') `
+                    -ExpectedContent 'rollback-new'
+            }
+            catch {
+                $rollbackObserved = (
+                    $_.Exception.Message -match
+                    'Skill update failed; restored previous'
+                )
+            }
+            if (-not $rollbackObserved) {
+                throw 'Failed replacement did not report rollback.'
+            }
+
+            $installed = @(
+                & copilot skill list --json |
+                    ConvertFrom-Json |
+                    Where-Object name -eq $testSkillName
+            )
+            if ($installed.Count -ne 1) {
+                throw 'Rollback did not restore the previous skill.'
+            }
+            $restored = Get-Content (
+                Join-Path $installed[0].path 'SKILL.md'
+            ) -Raw
+            if ($restored -notmatch 'rollback-old') {
+                throw 'Rollback restored unexpected skill content.'
+            }
+        }
+        finally {
+            & copilot skill remove $testSkillName | Out-Null
+            Get-ChildItem (
+                Join-Path $HOME '.copilot\backups\adaptive-agent-router'
+            ) -Recurse -Directory -Filter $testSkillName `
+                -ErrorAction SilentlyContinue |
+                Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
+        }
+    }
+
     Write-Output 'Install.Tests.ps1: PASS'
 }
 finally {
