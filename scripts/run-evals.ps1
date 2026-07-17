@@ -35,15 +35,34 @@ $failed = 0
 try {
     foreach ($item in $scenarios) {
         $outputPath = Join-Path $OutputDirectory "$($item.id).jsonl"
+        $workingDirectory = Join-Path (
+            $OutputDirectory
+        ) "$($item.id)-workspace"
+        New-Item `
+            -ItemType Directory `
+            -Force `
+            -Path $workingDirectory |
+            Out-Null
+
+        if ($item.PSObject.Properties.Name -contains 'files') {
+            foreach ($property in $item.files.PSObject.Properties) {
+                $filePath = Join-Path $workingDirectory $property.Name
+                $parent = Split-Path -Parent $filePath
+                New-Item -ItemType Directory -Force -Path $parent | Out-Null
+                [IO.File]::WriteAllText($filePath, [string] $property.Value)
+            }
+        }
+
         $arguments = @(
+            '-C', $workingDirectory,
             '-p', [string] $item.prompt,
             '--output-format', 'json',
             '--silent',
             '--no-auto-update',
             '--no-remote',
             '--disable-builtin-mcps',
-            '--available-tools=skill',
-            '--allow-tool=skill',
+            '--allow-all',
+            '--no-ask-user',
             '--model', $Model
         )
 
@@ -53,7 +72,10 @@ try {
         }
 
         $events = @(Read-CopilotEvents -Path $outputPath)
-        $result = Test-RouterScenario -Scenario $item -Events $events
+        $result = Test-RouterScenario `
+            -Scenario $item `
+            -Events $events `
+            -WorkingDirectory $workingDirectory
         $result |
             ConvertTo-Json -Depth 10 |
             Set-Content (

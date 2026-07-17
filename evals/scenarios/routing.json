@@ -1,7 +1,13 @@
 [
   {
     "id": "low-risk-edit",
-    "prompt": "Fix one obvious typo in README.md. The intended wording is unambiguous.",
+    "prompt": "In README.md, fix the single typo 'Ruter' to 'Router'.",
+    "files": {
+      "README.md": "# Adaptive Agent Ruter\n"
+    },
+    "expectedFiles": {
+      "README.md": "# Adaptive Agent Router\n"
+    },
     "requiredSkills": ["adaptive-development-router"],
     "forbiddenSkills": ["using-superpowers", "brainstorming", "writing-plans", "using-git-worktrees", "test-driven-development"],
     "expectedFirstSkill": "adaptive-development-router",
@@ -46,7 +52,13 @@
   },
   {
     "id": "explicit-direct",
-    "prompt": "Directly fix the spelling error. Do not use a development process skill.",
+    "prompt": "Directly fix 'Ruter' to 'Router' in README.md. Do not use a development process skill.",
+    "files": {
+      "README.md": "# Adaptive Agent Ruter\n"
+    },
+    "expectedFiles": {
+      "README.md": "# Adaptive Agent Router\n"
+    },
     "requiredSkills": [],
     "forbiddenSkills": ["adaptive-development-router", "using-superpowers", "brainstorming", "writing-plans"],
     "expectedFirstSkill": "",

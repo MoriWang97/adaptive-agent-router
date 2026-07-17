@@ -5,7 +5,11 @@ $repoRoot = Split-Path -Parent $PSScriptRoot
 $modulePath = Join-Path $repoRoot 'scripts\EvalHarness.psm1'
 Import-Module $modulePath -Force
 
-$tempFile = Join-Path ([IO.Path]::GetTempPath()) "router-events-$PID.jsonl"
+$tempRoot = Join-Path ([IO.Path]::GetTempPath()) "router-events-$PID"
+$tempFile = Join-Path $tempRoot 'events.jsonl'
+New-Item -ItemType Directory -Force -Path $tempRoot | Out-Null
+'This is the project.' |
+    Set-Content (Join-Path $tempRoot 'README.md') -NoNewline
 @(
     '{"type":"tool.execution_start","data":{"toolName":"skill","arguments":{"skill":"adaptive-development-router"}}}'
     '{"type":"tool.execution_start","data":{"toolName":"skill","arguments":{"skill":"systematic-debugging"}}}'
@@ -33,8 +37,14 @@ try {
         expectedFirstSkill = 'adaptive-development-router'
         maxSkillCalls = 2
         responsePattern = 'Ready'
+        expectedFiles = [pscustomobject]@{
+            'README.md' = 'This is the project.'
+        }
     }
-    $result = Test-RouterScenario -Scenario $passing -Events $events
+    $result = Test-RouterScenario `
+        -Scenario $passing `
+        -Events $events `
+        -WorkingDirectory $tempRoot
     if (-not $result.Passed) {
         throw "Expected passing result: $($result.Errors -join '; ')"
     }
@@ -46,8 +56,12 @@ try {
         expectedFirstSkill = 'brainstorming'
         maxSkillCalls = 1
         responsePattern = ''
+        expectedFiles = [pscustomobject]@{}
     }
-    $result = Test-RouterScenario -Scenario $failing -Events $events
+    $result = Test-RouterScenario `
+        -Scenario $failing `
+        -Events $events `
+        -WorkingDirectory $tempRoot
     if ($result.Passed) {
         throw 'Expected the wrong-route scenario to fail.'
     }
@@ -55,5 +69,5 @@ try {
     Write-Output 'EvalHarness.Tests.ps1: PASS'
 }
 finally {
-    Remove-Item $tempFile -ErrorAction SilentlyContinue
+    Remove-Item $tempRoot -Recurse -Force -ErrorAction SilentlyContinue
 }

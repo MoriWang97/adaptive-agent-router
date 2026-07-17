@@ -1,0 +1,21 @@
+{
+  "superpowers": {
+    "plugin": "superpowers@superpowers-marketplace",
+    "minimumVersion": "6.1.0",
+    "repository": "https://github.com/obra/superpowers"
+  },
+  "skills": [
+    {
+      "name": "grill-me",
+      "repository": "https://github.com/mattpocock/skills",
+      "revision": "9603c1cc8118d08bc1b3bf34cf714f62178dea3b",
+      "url": "https://raw.githubusercontent.com/mattpocock/skills/9603c1cc8118d08bc1b3bf34cf714f62178dea3b/skills/productivity/grill-me/SKILL.md"
+    },
+    {
+      "name": "grilling",
+      "repository": "https://github.com/mattpocock/skills",
+      "revision": "9603c1cc8118d08bc1b3bf34cf714f62178dea3b",
+      "url": "https://raw.githubusercontent.com/mattpocock/skills/9603c1cc8118d08bc1b3bf34cf714f62178dea3b/skills/productivity/grilling/SKILL.md"
+    }
+  ]
+}

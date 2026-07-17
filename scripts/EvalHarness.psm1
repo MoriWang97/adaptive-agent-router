@@ -45,7 +45,9 @@ function Test-RouterScenario {
         [pscustomobject] $Scenario,
 
         [Parameter(Mandatory)]
-        [object[]] $Events
+        [object[]] $Events,
+
+        [string] $WorkingDirectory
     )
 
     $skills = @(Get-InvokedSkills -Events $Events)
@@ -92,6 +94,25 @@ function Test-RouterScenario {
         $errors.Add(
             "Response did not match '$($Scenario.responsePattern)'."
         )
+    }
+
+    if (
+        $WorkingDirectory -and
+        $Scenario.PSObject.Properties.Name -contains 'expectedFiles'
+    ) {
+        foreach ($property in $Scenario.expectedFiles.PSObject.Properties) {
+            $path = Join-Path $WorkingDirectory $property.Name
+            if (-not (Test-Path $path -PathType Leaf)) {
+                $errors.Add("Expected file '$($property.Name)' was not created.")
+                continue
+            }
+
+            $actual = (Get-Content $path -Raw).TrimEnd("`r", "`n")
+            $expected = ([string] $property.Value).TrimEnd("`r", "`n")
+            if ($actual -ne $expected) {
+                $errors.Add("File '$($property.Name)' has unexpected content.")
+            }
+        }
     }
 
     [pscustomobject]@{
